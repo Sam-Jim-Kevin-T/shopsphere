@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Order History — ShopSphere{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+      <div>
+        <span class="ss-hero-kicker mb-1">Account Archive</span>
+        <h1 class="ss-serif h2 mb-0">Order History</h1>
+      </div>
+      <a href="{{ url_for('dashboard.index') }}" class="small fw-semibold">&larr; Back to dashboard</a>
+    </div>
+
+    <div class="ss-card overflow-hidden">
+      {% if orders %}
+      <div class="table-responsive">
+        <table class="table ss-table mb-0">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Placed On</th>
+              <th>Items</th>
+              <th>Method</th>
+              <th>Order Status</th>
+              <th>Payment Status</th>
+              <th class="text-end">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for order in orders %}
+            <tr>
+              <td><a class="fw-semibold" href="{{ url_for('dashboard.order_detail', order_number=order.order_number) }}">{{ order.order_number }}</a></td>
+              <td class="text-muted small">{{ order.created_at.strftime("%d %b %Y, %I:%M %p") }}</td>
+              <td>{{ order.item_count }}</td>
+              <td>{{ order.payment.method if order.payment else "N/A" }}</td>
+              <td><span class="ss-badge {{ order.status | status_badge_class }}">{{ order.status | status_label }}</span></td>
+              <td>
+                {% if order.payment %}
+                <span class="ss-badge {{ order.payment.displayed_status | status_badge_class }}">{{ order.payment.displayed_status | status_label }}</span>
+                {% endif %}
+              </td>
+              <td class="text-end fw-semibold">{{ order.total_amount | currency }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="p-5 text-center text-muted">
+        <p class="mb-3">No orders found for your account.</p>
+        <a href="{{ url_for('main.products') }}" class="btn btn-ss-primary btn-sm">Browse Catalog</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

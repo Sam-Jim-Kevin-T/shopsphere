@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="Aura Wireless Headphones">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f6f5f2"/>
+      <stop offset="100%" stop-color="#eae7e0"/>
+    </linearGradient>
+    <linearGradient id="charcoal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#353538"/>
+      <stop offset="100%" stop-color="#19191b"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#d5bc83"/>
+      <stop offset="50%" stop-color="#b89b5e"/>
+      <stop offset="100%" stop-color="#8f753d"/>
+    </linearGradient>
+    <radialGradient id="shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#1c1c1e" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#1c1c1e" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <rect x="0" y="470" width="800" height="130" fill="#e6e2da" opacity="0.55"/>
+  <ellipse cx="400" cy="482" rx="190" ry="26" fill="url(#shadow)"/>
+  <!-- Headband arch -->
+  <path d="M235 305 C235 125, 565 125, 565 305" fill="none" stroke="url(#charcoal)" stroke-width="34" stroke-linecap="round"/>
+  <path d="M242 292 C242 138, 558 138, 558 292" fill="none" stroke="#45454a" stroke-width="5" stroke-linecap="round" opacity="0.6"/>
+  <!-- Champagne-gold sliders & hinges -->
+  <rect x="219" y="256" width="22" height="84" rx="8" fill="url(#gold)"/>
+  <rect x="559" y="256" width="22" height="84" rx="8" fill="url(#gold)"/>
+  <rect x="215" y="294" width="30" height="14" rx="5" fill="#d9c390"/>
+  <rect x="555" y="294" width="30" height="14" rx="5" fill="#d9c390"/>
+  <!-- Earcup cushions -->
+  <ellipse cx="268" cy="378" rx="46" ry="90" transform="rotate(-8 268 378)" fill="#242427"/>
+  <ellipse cx="532" cy="378" rx="46" ry="90" transform="rotate(8 532 378)" fill="#242427"/>
+  <!-- Outer earcup shells -->
+  <ellipse cx="228" cy="376" rx="44" ry="86" transform="rotate(-8 228 376)" fill="url(#charcoal)" stroke="url(#gold)" stroke-width="4"/>
+  <ellipse cx="572" cy="376" rx="44" ry="86" transform="rotate(8 572 376)" fill="url(#charcoal)" stroke="url(#gold)" stroke-width="4"/>
+  <!-- Subtle brushed accents -->
+  <ellipse cx="218" cy="374" rx="22" ry="52" transform="rotate(-8 218 374)" fill="#2e2e32" opacity="0.85"/>
+  <ellipse cx="582" cy="374" rx="22" ry="52" transform="rotate(8 582 374)" fill="#2e2e32" opacity="0.85"/>
+  <circle cx="216" cy="374" r="5" fill="url(#gold)"/>
+  <circle cx="584" cy="374" r="5" fill="url(#gold)"/>
+</svg>

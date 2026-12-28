@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}Checkout — ShopSphere{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="mb-4">
+      <span class="ss-hero-kicker mb-1">Simulated Checkout</span>
+      <h1 class="ss-serif h2 mb-1">Delivery &amp; Payment</h1>
+      <p class="text-muted small mb-0">No real charges are processed. Choose any simulated payment option to place your test order.</p>
+    </div>
+
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="row g-4">
+        <div class="col-lg-7">
+          <div class="ss-card p-4 mb-4">
+            <h2 class="ss-serif h5 mb-3">1. Delivery Details</h2>
+            <div class="row g-3">
+              <div class="col-md-6">
+                {{ form.shipping_name.label(class="form-label") }}
+                {{ form.shipping_name(class="form-control" + (" is-invalid" if form.shipping_name.errors else "")) }}
+                {% for error in form.shipping_name.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6">
+                {{ form.shipping_phone.label(class="form-label") }}
+                {{ form.shipping_phone(class="form-control" + (" is-invalid" if form.shipping_phone.errors else ""), placeholder="+91 98765 43210") }}
+                {% for error in form.shipping_phone.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+              </div>
+              <div class="col-12">
+                {{ form.shipping_address.label(class="form-label") }}
+                {{ form.shipping_address(class="form-control" + (" is-invalid" if form.shipping_address.errors else ""), rows="2", placeholder="Street, apartment or landmark") }}
+                {% for error in form.shipping_address.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+              </div>
+              <div class="col-md-7">
+                {{ form.shipping_city.label(class="form-label") }}
+                {{ form.shipping_city(class="form-control" + (" is-invalid" if form.shipping_city.errors else ""), placeholder="Bengaluru") }}
+                {% for error in form.shipping_city.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+              </div>
+              <div class="col-md-5">
+                {{ form.shipping_postal_code.label(class="form-label") }}
+                {{ form.shipping_postal_code(class="form-control" + (" is-invalid" if form.shipping_postal_code.errors else ""), placeholder="560001") }}
+                {% for error in form.shipping_postal_code.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+              </div>
+              <div class="col-12">
+                {{ form.notes.label(class="form-label") }}
+                {{ form.notes(class="form-control", placeholder="Leave at reception, ring bell, etc.") }}
+              </div>
+            </div>
+          </div>
+
+          <div class="ss-card p-4">
+            <h2 class="ss-serif h5 mb-3">2. Payment Method (Simulated)</h2>
+            <div class="d-grid gap-2 mb-3">
+              {% for subfield in form.payment_method %}
+              <label class="ss-payment-option d-flex align-items-center gap-3" data-payment-card="{{ subfield.data }}">
+                {{ subfield(class="form-check-input mt-0") }}
+                <div>
+                  <div class="fw-semibold small">{{ subfield.label.text }}</div>
+                  <div class="text-muted" style="font-size: 0.78rem;">
+                    {% if subfield.data == 'UPI' %}Enter any fictional UPI handle such as <code>demo@upi</code>.
+                    {% elif subfield.data == 'CARD' %}Use a fictional test number such as <code>4111 1111 1111 4242</code>.
+                    {% else %}Pay at your doorstep when your simulated order arrives.{% endif %}
+                  </div>
+                </div>
+              </label>
+              {% endfor %}
+            </div>
+
+            <div id="ss-panel-upi" class="p-3 bg-light rounded border d-none">
+              {{ form.upi_handle.label(class="form-label") }}
+              {{ form.upi_handle(class="form-control" + (" is-invalid" if form.upi_handle.errors else ""), placeholder="alex.demo@upi") }}
+              {% for error in form.upi_handle.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+            </div>
+
+            <div id="ss-panel-card" class="p-3 bg-light rounded border">
+              <div class="row g-3">
+                <div class="col-12">
+                  {{ form.card_holder.label(class="form-label") }}
+                  {{ form.card_holder(class="form-control" + (" is-invalid" if form.card_holder.errors else ""), placeholder="Alex Mercer") }}
+                  {% for error in form.card_holder.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+                </div>
+                <div class="col-12">
+                  {{ form.card_number.label(class="form-label") }}
+                  {{ form.card_number(class="form-control" + (" is-invalid" if form.card_number.errors else ""), placeholder="4111 1111 1111 4242") }}
+                  {% for error in form.card_number.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+                </div>
+                <div class="col-6">
+                  {{ form.card_expiry.label(class="form-label") }}
+                  {{ form.card_expiry(class="form-control" + (" is-invalid" if form.card_expiry.errors else ""), placeholder="12/29") }}
+                  {% for error in form.card_expiry.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+                </div>
+                <div class="col-6">
+                  {{ form.card_cvv.label(class="form-label") }}
+                  {{ form.card_cvv(class="form-control", placeholder="123") }}
+                </div>
+              </div>
+            </div>
+
+            <div id="ss-panel-cod" class="p-3 bg-light rounded border d-none small text-secondary">
+              Cash on Delivery requires no online payment details. Your order will be confirmed immediately and marked as pay on delivery.
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-5">
+          <div class="ss-card p-4">
+            <h2 class="ss-serif h5 mb-3">Order Summary</h2>
+            <ul class="list-unstyled mb-3 d-grid gap-3">
+              {% for item in cart.items %}
+              <li class="d-flex justify-content-between align-items-center gap-2">
+                <div class="d-flex align-items-center gap-2">
+                  <img src="{{ url_for('static', filename='images/products/' ~ item.image_filename) }}" alt="{{ item.name }}" style="width: 48px; height: 40px; object-fit: cover; border-radius: 5px; border: 1px solid var(--ss-border);">
+                  <div>
+                    <div class="small fw-semibold">{{ item.name }}</div>
+                    <div class="text-muted" style="font-size: 0.78rem;">Qty {{ item.quantity }} &times; {{ item.unit_price | currency }}</div>
+                  </div>
+                </div>
+                <span class="small fw-semibold">{{ item.line_total | currency }}</span>
+              </li>
+              {% endfor %}
+            </ul>
+
+            <div class="border-top pt-3 d-grid gap-2 small">
+              <div class="d-flex justify-content-between">
+                <span class="text-muted">Subtotal</span>
+                <span>{{ cart.subtotal | currency }}</span>
+              </div>
+              <div class="d-flex justify-content-between">
+                <span class="text-muted">GST ({{ tax_rate_percent }}%)</span>
+                <span>{{ cart.tax_amount | currency }}</span>
+              </div>
+              <div class="d-flex justify-content-between pb-2 border-bottom">
+                <span class="text-muted">Shipping</span>
+                <span>{% if cart.shipping_amount == 0 %}Complimentary{% else %}{{ cart.shipping_amount | currency }}{% endif %}</span>
+              </div>
+              <div class="d-flex justify-content-between align-items-baseline pt-1">
+                <span class="fw-semibold fs-6">Total Payable</span>
+                <span class="fw-semibold fs-5 ss-serif">{{ cart.total_amount | currency }}</span>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-ss-primary w-100 py-2 mt-4">Confirm &amp; Place Order</button>
+            <p class="small text-muted text-center mt-2 mb-0">
+              Demo storefront &mdash; no real card or bank account is charged.
+            </p>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/checkout.js') }}"></script>
+{% endblock %}

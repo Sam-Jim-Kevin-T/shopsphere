@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — ShopSphere{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+      <div>
+        <span class="ss-hero-kicker mb-1">Customer Portal</span>
+        <h1 class="ss-serif h2 mb-1">Welcome, {{ current_user.name }}</h1>
+        <p class="text-muted small mb-0">{{ current_user.email }}</p>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('dashboard.profile') }}" class="btn btn-ss-outline btn-sm">Edit Profile</a>
+        <a href="{{ url_for('main.products') }}" class="btn btn-ss-primary btn-sm">Shop Collection</a>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3">
+        <div class="ss-kpi-card">
+          <div class="ss-kpi-label">Total Orders</div>
+          <div class="ss-kpi-value" data-kpi-orders>{{ summary.total_orders }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="ss-kpi-card">
+          <div class="ss-kpi-label">Total Spending</div>
+          <div class="ss-kpi-value" data-kpi-spending>{{ summary.total_spending | currency }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="ss-kpi-card">
+          <div class="ss-kpi-label">Confirmed Orders</div>
+          <div class="ss-kpi-value">{{ summary.completed_orders }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="ss-kpi-card">
+          <div class="ss-kpi-label">Pending Payment</div>
+          <div class="ss-kpi-value">{{ summary.pending_orders }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="ss-card overflow-hidden">
+          <div class="p-3 p-lg-4 d-flex justify-content-between align-items-center border-bottom">
+            <h2 class="ss-serif h5 mb-0">Recent Purchases</h2>
+            <a href="{{ url_for('dashboard.orders') }}" class="small fw-semibold">View all orders &rarr;</a>
+          </div>
+          {% if summary.recent_orders %}
+          <div class="table-responsive">
+            <table class="table ss-table mb-0">
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Date</th>
+                  <th>Items</th>
+                  <th>Order Status</th>
+                  <th>Payment</th>
+                  <th class="text-end">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for ord in summary.recent_orders %}
+                <tr>
+                  <td><a class="fw-semibold" href="{{ url_for('dashboard.order_detail', order_number=ord.order_number) }}">{{ ord.order_number }}</a></td>
+                  <td class="text-muted small">{{ ord.created_at }}</td>
+                  <td>{{ ord.item_count }}</td>
+                  <td><span class="ss-badge {{ ord.status | status_badge_class }}">{{ ord.status | status_label }}</span></td>
+                  <td><span class="ss-badge {{ ord.payment_status | status_badge_class }}">{{ ord.payment_status | status_label }}</span></td>
+                  <td class="text-end fw-semibold">{{ ord.total_amount | currency }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="p-5 text-center text-muted">
+            <p class="mb-3">You have not placed any orders yet.</p>
+            <a href="{{ url_for('main.products') }}" class="btn btn-ss-primary btn-sm">Start Shopping</a>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="ss-card p-4">
+          <h2 class="ss-serif h5 mb-3">Account Details</h2>
+          <dl class="small mb-3">
+            <dt class="text-muted">Full Name</dt>
+            <dd class="mb-2">{{ current_user.name }}</dd>
+            <dt class="text-muted">Email</dt>
+            <dd class="mb-2">{{ current_user.email }}</dd>
+            <dt class="text-muted">Phone</dt>
+            <dd class="mb-2">{{ current_user.phone or "Not provided" }}</dd>
+            <dt class="text-muted">Default Address</dt>
+            <dd class="mb-0">
+              {% if current_user.address %}
+                {{ current_user.address }}{% if current_user.city %}, {{ current_user.city }}{% endif %}{% if current_user.postal_code %} {{ current_user.postal_code }}{% endif %}
+              {% else %}
+                Not saved yet
+              {% endif %}
+            </dd>
+          </dl>
+          <a href="{{ url_for('dashboard.profile') }}" class="btn btn-ss-outline btn-sm w-100">Update Account Details</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

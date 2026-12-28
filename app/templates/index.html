@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}ShopSphere — Curated Everyday Luxury{% endblock %}
+
+{% block content %}
+<section class="ss-hero py-5">
+  <div class="container py-lg-4">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-5">
+        <span class="ss-hero-kicker">Autumn / Winter Studio Edit</span>
+        <h1 class="ss-hero-title">Quietly crafted objects for modern living.</h1>
+        <p class="text-secondary mb-4">
+          Discover minimalist audio hardware, classic mechanical timepieces, full-grain leather goods, and calm home essentials curated for lasting utility.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="{{ url_for('main.products') }}" class="btn btn-ss-primary">Explore Collection</a>
+          <a href="{{ url_for('main.products', category='audio-tech') }}" class="btn btn-ss-outline">Shop Audio &amp; Tech</a>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="ss-hero-image-wrap">
+          <img src="{{ url_for('static', filename='images/hero-banner.jpg') }}" alt="Curated ShopSphere essentials arranged on warm stone pedestals">
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+      <div>
+        <span class="ss-hero-kicker mb-1">Browse By Department</span>
+        <h2 class="ss-serif h3 mb-0">Signature Categories</h2>
+      </div>
+      <a href="{{ url_for('main.products') }}" class="small fw-semibold">View all &rarr;</a>
+    </div>
+    <div class="row g-3">
+      {% for cat in categories %}
+      <div class="col-6 col-lg-3">
+        <a href="{{ url_for('main.products', category=cat.slug) }}" class="ss-category-tile">
+          <div class="ss-product-meta mb-2">Department 0{{ loop.index }}</div>
+          <h3 class="h5 ss-serif mb-1">{{ cat.name }}</h3>
+          <p class="text-muted small mb-0">{{ cat.description }}</p>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="py-4">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+      <div>
+        <span class="ss-hero-kicker mb-1">Editor's Selection</span>
+        <h2 class="ss-serif h3 mb-0">Featured Releases</h2>
+      </div>
+      <a href="{{ url_for('main.products') }}" class="small fw-semibold">Shop full catalog &rarr;</a>
+    </div>
+    <div class="row g-4">
+      {% for product in featured_products %}
+      <div class="col-sm-6 col-lg-3">
+        <article class="ss-product-card">
+          <a href="{{ url_for('main.product_detail', slug=product.slug) }}" class="ss-product-img-wrap">
+            <img src="{{ url_for('static', filename='images/products/' ~ product.image_filename) }}" alt="{{ product.name }}">
+          </a>
+          <div class="ss-product-body">
+            <div class="ss-product-meta">{{ product.category.name }}</div>
+            <h3 class="ss-product-title">
+              <a href="{{ url_for('main.product_detail', slug=product.slug) }}">{{ product.name }}</a>
+            </h3>
+            <p class="text-muted small mb-3 flex-grow-1">{{ product.short_description }}</p>
+            <div class="d-flex align-items-center justify-content-between mt-auto pt-2 border-top">
+              <span class="ss-product-price">{{ product.price | currency }}</span>
+              {% if current_user.is_authenticated %}
+              <button type="button" class="btn btn-ss-outline btn-sm py-1 px-2" data-add-to-cart data-product-id="{{ product.id }}">
+                Add to Bag
+              </button>
+              {% else %}
+              <a href="{{ url_for('auth.login', next=url_for('main.product_detail', slug=product.slug)) }}" class="btn btn-ss-outline btn-sm py-1 px-2">
+                Add to Bag
+              </a>
+              {% endif %}
+            </div>
+          </div>
+        </article>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <div class="ss-card p-4 p-lg-5">
+      <div class="row g-4 text-center text-md-start">
+        <div class="col-md-4">
+          <div class="ss-product-meta mb-2">01 &middot; Shipping</div>
+          <h3 class="h6 fw-semibold mb-1">Complimentary Above {{ free_shipping_threshold | currency }}</h3>
+          <p class="text-muted small mb-0">Flat-rate doorstep dispatch for smaller parcels with transparent checkout totals.</p>
+        </div>
+        <div class="col-md-4">
+          <div class="ss-product-meta mb-2">02 &middot; Checkout</div>
+          <h3 class="h6 fw-semibold mb-1">Simulated Payment Sandbox</h3>
+          <p class="text-muted small mb-0">Test UPI, card, and cash-on-delivery flows safely with zero real charges.</p>
+        </div>
+        <div class="col-md-4">
+          <div class="ss-product-meta mb-2">03 &middot; Craft</div>
+          <h3 class="h6 fw-semibold mb-1">One-Year Studio Coverage</h3>
+          <p class="text-muted small mb-0">Every ShopSphere item includes full warranty records tied to your order history.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

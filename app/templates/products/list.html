@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Catalog — ShopSphere{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="row align-items-end g-3 mb-4">
+      <div class="col-lg-6">
+        <span class="ss-hero-kicker mb-1">ShopSphere Collection</span>
+        <h1 class="ss-serif h2 mb-1">
+          {% if result.selected_category %}
+            {{ result.selected_category.name }}
+          {% elif result.search_query %}
+            Search: “{{ result.search_query }}”
+          {% else %}
+            All Curated Products
+          {% endif %}
+        </h1>
+        <p class="text-muted small mb-0">
+          Showing {{ result.products | length }} product{% if result.products | length != 1 %}s{% endif %}
+        </p>
+      </div>
+      <div class="col-lg-6">
+        <form class="d-flex flex-wrap justify-content-lg-end gap-2" action="{{ url_for('main.products') }}" method="get">
+          {% if result.requested_category_slug %}
+          <input type="hidden" name="category" value="{{ result.requested_category_slug }}">
+          {% endif %}
+          <input type="search" class="form-control form-control-sm" style="max-width: 240px;" name="q" value="{{ result.search_query }}" placeholder="Search by name, brand or SKU">
+          <select class="form-select form-select-sm" style="max-width: 190px;" name="sort" onchange="this.form.submit()">
+            <option value="featured" {% if result.sort_by == 'featured' %}selected{% endif %}>Sort: Featured</option>
+            <option value="price_asc" {% if result.sort_by == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+            <option value="price_desc" {% if result.sort_by == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+            <option value="rating_desc" {% if result.sort_by == 'rating_desc' %}selected{% endif %}>Top Rated</option>
+            <option value="name_asc" {% if result.sort_by == 'name_asc' %}selected{% endif %}>Name: A–Z</option>
+          </select>
+          <button type="submit" class="btn btn-ss-primary btn-sm px-3">Apply</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mb-4">
+      <a class="ss-filter-chip {% if not result.requested_category_slug %}active{% endif %}" href="{{ url_for('main.products', q=result.search_query or None, sort=result.sort_by) }}">
+        All Departments
+      </a>
+      {% for cat in categories %}
+      <a class="ss-filter-chip {% if result.requested_category_slug == cat.slug %}active{% endif %}" href="{{ url_for('main.products', category=cat.slug, q=result.search_query or None, sort=result.sort_by) }}">
+        {{ cat.name }}
+      </a>
+      {% endfor %}
+      {% if result.requested_category_slug or result.search_query %}
+      <a class="btn btn-link btn-sm text-muted text-decoration-none ms-auto" href="{{ url_for('main.products') }}">Clear filters</a>
+      {% endif %}
+    </div>
+
+    {% if result.products %}
+    <div class="row g-4">
+      {% for product in result.products %}
+      <div class="col-sm-6 col-lg-4 col-xl-3">
+        <article class="ss-product-card">
+          <a href="{{ url_for('main.product_detail', slug=product.slug) }}" class="ss-product-img-wrap">
+            <img src="{{ url_for('static', filename='images/products/' ~ product.image_filename) }}" alt="{{ product.name }}">
+          </a>
+          <div class="ss-product-body">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="ss-product-meta mb-0">{{ product.category.name }}</span>
+              <span class="text-muted small">&#9733; {{ "%.1f"|format(product.rating) }}</span>
+            </div>
+            <h2 class="ss-product-title">
+              <a href="{{ url_for('main.product_detail', slug=product.slug) }}">{{ product.name }}</a>
+            </h2>
+            <p class="text-muted small mb-3 flex-grow-1">{{ product.short_description }}</p>
+            <div class="d-flex align-items-center justify-content-between pt-2 border-top mt-auto">
+              <span class="ss-product-price">{{ product.price | currency }}</span>
+              {% if current_user.is_authenticated %}
+              <button type="button" class="btn btn-ss-outline btn-sm py-1 px-2" data-add-to-cart data-product-id="{{ product.id }}">
+                Add to Bag
+              </button>
+              {% else %}
+              <a href="{{ url_for('auth.login', next=url_for('main.product_detail', slug=product.slug)) }}" class="btn btn-ss-outline btn-sm py-1 px-2">
+                Add to Bag
+              </a>
+              {% endif %}
+            </div>
+          </div>
+        </article>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="ss-card p-5 text-center">
+      <h2 class="ss-serif h4 mb-2">No matching products found</h2>
+      <p class="text-muted mb-4">Try clearing your search term or browsing another department.</p>
+      <a href="{{ url_for('main.products') }}" class="btn btn-ss-primary">Browse All Products</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

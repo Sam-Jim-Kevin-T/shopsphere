@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Shopping Bag — ShopSphere{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+      <div>
+        <span class="ss-hero-kicker mb-1">Your Selection</span>
+        <h1 class="ss-serif h2 mb-0">Shopping Bag</h1>
+      </div>
+      <a href="{{ url_for('main.products') }}" class="small fw-semibold">&larr; Continue shopping</a>
+    </div>
+
+    <div id="ss-cart-empty" class="ss-card p-5 text-center {% if cart.items %}d-none{% endif %}">
+      <h2 class="ss-serif h4 mb-2">Your shopping bag is empty</h2>
+      <p class="text-muted mb-4">Explore our curated collection of audio, timepieces, accessories, and home essentials.</p>
+      <a href="{{ url_for('main.products') }}" class="btn btn-ss-primary">Explore Collection</a>
+    </div>
+
+    <div id="ss-cart-layout" class="row g-4 {% if not cart.items %}d-none{% endif %}">
+      <div class="col-lg-8">
+        <div class="ss-card overflow-hidden">
+          <div class="table-responsive">
+            <table class="table ss-table mb-0">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Unit Price</th>
+                  <th>Quantity</th>
+                  <th class="text-end">Line Total</th>
+                  <th class="text-end">Action</th>
+                </tr>
+              </thead>
+              <tbody id="ss-cart-tbody">
+                {% for item in cart.items %}
+                <tr data-cart-row data-product-id="{{ item.product_id }}">
+                  <td>
+                    <div class="d-flex align-items-center gap-3">
+                      <img class="ss-cart-thumb" src="{{ url_for('static', filename='images/products/' ~ item.image_filename) }}" alt="{{ item.name }}">
+                      <div>
+                        <a class="fw-semibold d-block" href="{{ url_for('main.product_detail', slug=item.slug) }}">{{ item.name }}</a>
+                        <small class="text-muted">{{ item.category_name }} &middot; SKU {{ item.sku }}</small>
+                      </div>
+                    </div>
+                  </td>
+                  <td>{{ item.unit_price | currency }}</td>
+                  <td>
+                    <div class="ss-qty-stepper">
+                      <button type="button" aria-label="Decrease quantity" data-qty-delta="-1">&minus;</button>
+                      <span data-qty-value>{{ item.quantity }}</span>
+                      <button type="button" aria-label="Increase quantity" data-qty-delta="1">+</button>
+                    </div>
+                  </td>
+                  <td class="fw-semibold text-end">{{ item.line_total | currency }}</td>
+                  <td class="text-end">
+                    <button type="button" class="btn btn-sm btn-link text-muted p-0" data-remove-item>Remove</button>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          <div class="p-3 bg-light border-top d-flex justify-content-between align-items-center">
+            <span class="small text-muted">Changes are saved automatically to your account.</span>
+            <button type="button" id="ss-clear-cart-btn" class="btn btn-sm btn-link text-muted p-0">Clear bag</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="ss-card p-4">
+          <h2 class="ss-serif h5 mb-3">Order Summary</h2>
+          <div class="d-flex justify-content-between small mb-2">
+            <span class="text-muted">Items (<span id="ss-summary-item-count">{{ cart.item_count }}</span>)</span>
+            <span id="ss-summary-subtotal" class="fw-medium">{{ cart.subtotal | currency }}</span>
+          </div>
+          <div class="d-flex justify-content-between small mb-2">
+            <span class="text-muted">Estimated GST ({{ tax_rate_percent }}%)</span>
+            <span id="ss-summary-tax" class="fw-medium">{{ cart.tax_amount | currency }}</span>
+          </div>
+          <div class="d-flex justify-content-between small mb-3 pb-3 border-bottom">
+            <span class="text-muted">Shipping</span>
+            <span id="ss-summary-shipping" class="fw-medium">
+              {% if cart.shipping_amount == 0 %}Complimentary{% else %}{{ cart.shipping_amount | currency }}{% endif %}
+            </span>
+          </div>
+          <div class="d-flex justify-content-between align-items-baseline mb-4">
+            <span class="fw-semibold">Final Total</span>
+            <span id="ss-summary-total" class="fs-5 fw-semibold ss-serif">{{ cart.total_amount | currency }}</span>
+          </div>
+          <a href="{{ url_for('checkout.checkout') }}" class="btn btn-ss-primary w-100 py-2">Proceed to Checkout</a>
+          <p class="small text-muted text-center mt-3 mb-0">
+            Free shipping applies automatically on subtotals of {{ cart.free_shipping_threshold | currency }} or more.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

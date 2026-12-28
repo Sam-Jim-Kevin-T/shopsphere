@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}{{ order.order_number }} — Order Details — ShopSphere{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+      <div>
+        <span class="ss-hero-kicker mb-1">Order Details</span>
+        <h1 class="ss-serif h2 mb-1">{{ order.order_number }}</h1>
+        <p class="text-muted small mb-0">Placed on {{ order.created_at.strftime("%d %B %Y, %I:%M %p") }}</p>
+      </div>
+      <a href="{{ url_for('dashboard.orders') }}" class="small fw-semibold">&larr; All orders</a>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="ss-card overflow-hidden">
+          <div class="table-responsive">
+            <table class="table ss-table mb-0">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th class="text-center">Qty</th>
+                  <th class="text-end">Unit Price</th>
+                  <th class="text-end">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for item in order.items %}
+                <tr>
+                  <td>
+                    <div class="d-flex align-items-center gap-3">
+                      <img class="ss-cart-thumb" src="{{ url_for('static', filename='images/products/' ~ item.image_filename) }}" alt="{{ item.product_name }}">
+                      <div>
+                        <div class="fw-semibold">{{ item.product_name }}</div>
+                        <small class="text-muted">SKU {{ item.product_sku }}</small>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="text-center">{{ item.quantity }}</td>
+                  <td class="text-end">{{ item.unit_price | currency }}</td>
+                  <td class="text-end fw-semibold">{{ item.line_total | currency }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          <div class="p-4 border-top bg-light">
+            <div class="ms-auto" style="max-width: 260px;">
+              <div class="d-flex justify-content-between small mb-1"><span class="text-muted">Subtotal</span><span>{{ order.subtotal | currency }}</span></div>
+              <div class="d-flex justify-content-between small mb-1"><span class="text-muted">GST</span><span>{{ order.tax_amount | currency }}</span></div>
+              <div class="d-flex justify-content-between small mb-2 pb-2 border-bottom"><span class="text-muted">Shipping</span><span>{% if order.shipping_amount == 0 %}Complimentary{% else %}{{ order.shipping_amount | currency }}{% endif %}</span></div>
+              <div class="d-flex justify-content-between fw-semibold"><span>Grand Total</span><span class="ss-serif fs-5">{{ order.total_amount | currency }}</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="ss-card p-4 mb-3">
+          <h2 class="ss-serif h6 mb-3">Status Summary</h2>
+          <div class="d-flex justify-content-between align-items-center small mb-2">
+            <span class="text-muted">Order Status</span>
+            <span class="ss-badge {{ order.status | status_badge_class }}">{{ order.status | status_label }}</span>
+          </div>
+          {% if order.payment %}
+          <div class="d-flex justify-content-between align-items-center small mb-2">
+            <span class="text-muted">Payment Status</span>
+            <span class="ss-badge {{ order.payment.displayed_status | status_badge_class }}">{{ order.payment.displayed_status | status_label }}</span>
+          </div>
+          <div class="d-flex justify-content-between align-items-center small mb-2">
+            <span class="text-muted">Method</span>
+            <strong>{{ order.payment.method }}</strong>
+          </div>
+          <div class="small text-muted">Ref: <code>{{ order.payment.transaction_ref }}</code></div>
+          {% endif %}
+        </div>
+
+        <div class="ss-card p-4 small">
+          <h2 class="ss-serif h6 mb-2">Delivery Address</h2>
+          <div class="fw-semibold">{{ order.shipping_name }}</div>
+          <div>{{ order.shipping_address }}</div>
+          <div>{{ order.shipping_city }}, {{ order.shipping_postal_code }}</div>
+          <div class="text-muted mt-1">{{ order.shipping_phone }}</div>
+          {% if order.notes %}
+          <div class="mt-2 pt-2 border-top text-muted">Note: {{ order.notes }}</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
